@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Remindly - A modern To-Do list with reminder alarms and notifications">
+    <title>Remindly - Smart To-Do List</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="icon" type="image/png" href="assets/icon-192.png">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="container">
+            <h1 class="logo" aria-label="Remindly">📋 Remindly</h1>
+            <div class="header-controls">
+                <button 
+                    id="theme-toggle" 
+                    class="icon-button" 
+                    aria-label="Toggle theme"
+                    title="Toggle dark/light theme">
+                    🌓
+                </button>
+                <button 
+                    id="sound-toggle" 
+                    class="icon-button" 
+                    aria-label="Toggle alarm sound"
+                    title="Toggle alarm sound">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main" role="main">
+        <div class="container">
+            <!-- Search and Filter -->
+            <section class="filter-section" aria-labelledby="filter-heading">
+                <h2 id="filter-heading" class="sr-only">Filter Tasks</h2>
+                <div class="filter-controls">
+                    <div class="search-group">
+                        <label for="search-input" class="sr-only">Search tasks</label>
+                        <input 
+                            type="search" 
+                            id="search-input" 
+                            class="input search-input" 
+                            placeholder="Search tasks..."
+                            aria-label="Search tasks">
+                    </div>
+                    <div class="filter-buttons" role="tablist" aria-label="Filter tasks">
+                        <button 
+                            class="filter-btn active" 
+                            data-filter="all"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="task-list">
+                            All
+                        </button>
+                        <button 
+                            class="filter-btn" 
+                            data-filter="today"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="task-list">
+                            Today
+                        </button>
+                        <button 
+                            class="filter-btn" 
+                            data-filter="overdue"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="task-list">
+                            Overdue
+                        </button>
+                        <button 
+                            class="filter-btn" 
+                            data-filter="completed"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="task-list">
+                            Completed
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Badge -->
+            <div class="stats-badge" role="status" aria-live="polite" aria-atomic="true">
+                <span id="stats-text">No tasks yet</span>
+            </div>
+
+            <!-- Task List -->
+            <section class="task-list-section" aria-labelledby="tasks-heading">
+                <h2 id="tasks-heading" class="sr-only">Your Tasks</h2>
+                <ul id="task-list" class="task-list" role="list" aria-label="Task list">
+                    <!-- Tasks will be dynamically inserted here -->
+                </ul>
+                <div id="empty-state" class="empty-state" role="status">
+                    <p>No tasks found. Add one above to get started!</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Reminder Modal -->
+    <div id="reminder-modal" class="modal hidden" role="dialog" aria-labelledby="reminder-title" aria-modal="true" aria-hidden="true">
+        <div class="modal-overlay" aria-hidden="true"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="reminder-title" class="modal-title">⏰ Reminder</h3>
+                <button 
+                    class="modal-close" 
+                    aria-label="Close reminder"
+                    title="Close (Esc)">
+                    ×
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="reminder-message" class="reminder-message"></p>
+                <div class="reminder-actions">
+                    <button id="reminder-open-task" class="btn btn-primary">Open Task</button>
+                    <button id="reminder-snooze-5" class="btn btn-secondary">Snooze 5min</button>
+                    <button id="reminder-snooze-10" class="btn btn-secondary">Snooze 10min</button>
+                    <button id="reminder-snooze-30" class="btn btn-secondary">Snooze 30min</button>
+                    <button id="reminder-dismiss" class="btn btn-secondary">Dismiss</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="add-task-modal" class="modal hidden" role="dialog" aria-labelledby="add-task-title" aria-modal="true" aria-hidden="true">
+        <div class="modal-overlay" aria-hidden="true"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="add-task-title" class="modal-title">Add New Task</h3>
+                <button 
+                    class="modal-close" 
+                    aria-label="Close add task dialog"
+                    title="Close (Esc)">
+                    ×
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="task-form" class="task-form" aria-label="Add new task">
+                    <div class="form-row">
+                        <label for="task-title" class="sr-only">Task Title</label>
+                        <input 
+                            type="text" 
+                            id="task-title" 
+                            class="input" 
+                            placeholder="What needs to be done?"
+                            required
+                            aria-required="true"
+                            autocomplete="off">
+                    </div>
+                    
+                    <div class="form-row">
+                        <label for="task-description" class="sr-only">Task Description (Optional)</label>
+                        <textarea 
+                            id="task-description" 
+                            class="input textarea" 
+                            placeholder="Add a description (optional)"
+                            rows="2"
+                            aria-label="Task description"></textarea>
+                    </div>
+
+                    <div class="form-row form-row-inline">
+                        <div class="form-group">
+                            <label for="task-date">Due Date</label>
+                            <input 
+                                type="date" 
+                                id="task-date" 
+                                class="input"
+                                aria-label="Task due date">
+                        </div>
+                        <div class="form-group">
+                            <label for="task-time">Due Time</label>
+                            <input 
+                                type="time" 
+                                id="task-time" 
+                                class="input"
+                                aria-label="Task due time">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-recurring">Recurring</label>
+                            <select id="task-recurring" class="input" aria-label="Task recurrence">
+                                <option value="">None</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary" aria-label="Add task">
+                            Add Task
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="cancel-task-form" aria-label="Cancel">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="edit-modal" class="modal hidden" role="dialog" aria-labelledby="edit-title" aria-modal="true" aria-hidden="true">
+        <div class="modal-overlay" aria-hidden="true"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="edit-title" class="modal-title">Edit Task</h3>
+                <button 
+                    class="modal-close" 
+                    aria-label="Close edit dialog"
+                    title="Close (Esc)">
+                    ×
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-form" class="task-form">
+                    <div class="form-row">
+                        <label for="edit-title-input" class="sr-only">Task Title</label>
+                        <input 
+                            type="text" 
+                            id="edit-title-input" 
+                            class="input" 
+                            placeholder="Task title"
+                            required
+                            aria-required="true">
+                    </div>
+                    <div class="form-row">
+                        <label for="edit-description" class="sr-only">Task Description</label>
+                        <textarea 
+                            id="edit-description" 
+                            class="input textarea" 
+                            placeholder="Description (optional)"
+                            rows="2"
+                            aria-label="Task description"></textarea>
+                    </div>
+                    <div class="form-row form-row-inline">
+                        <div class="form-group">
+                            <label for="edit-date">Due Date</label>
+                            <input 
+                                type="date" 
+                                id="edit-date" 
+                                class="input"
+                                aria-label="Task due date">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-time">Due Time</label>
+                            <input 
+                                type="time" 
+                                id="edit-time" 
+                                class="input"
+                                aria-label="Task due time">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-recurring">Recurring</label>
+                            <select id="edit-recurring" class="input" aria-label="Task recurrence">
+                                <option value="">None</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" id="edit-cancel">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button (FAB) -->
+    <button 
+        id="fab" 
+        class="fab" 
+        aria-label="Add new task"
+        title="Add new task">
+        <span class="fab-icon">+</span>
+    </button>
+
+    <!-- Hidden audio element for alarm -->
+    <audio id="alarm-sound" preload="auto" aria-hidden="true" crossorigin="anonymous">
+        <source src="assets/ringtone.mp3" type="audio/mpeg">
+        <source src="assets/ringtone.ogg" type="audio/ogg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Scripts -->
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('Service Worker registered', reg))
+                    .catch(err => console.log('Service Worker registration failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
+
